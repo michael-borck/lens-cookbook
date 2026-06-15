@@ -1,0 +1,12 @@
+assignment: "Reflective essay — automated analysis in assessment"
+expected_deliverables:
+  - id: essay
+    description: "A written reflective essay responding to the prompt"
+    accepts: [document]
+rubric:
+  - id: engagement
+    description: "Engages with the question and weighs more than one point of view"
+  - id: clarity
+    description: "Clear, readable prose appropriate to the audience"
+  - id: development
+    description: "Develops ideas with enough depth and concrete detail"

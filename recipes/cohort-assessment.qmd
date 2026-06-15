@@ -1,0 +1,71 @@
+---
+title: "From signals to a rubric (observations, not grades)"
+---
+
+`assessment-lens` is the family's **lens** for assessment: it runs a whole cohort
+through the analysers and maps the signals onto a rubric — as *observations a
+human weighs*, never as marks. There is deliberately no score field anywhere in
+its model. This recipe assesses the three essays against a small rubric.
+
+The rubric (`cohorts/essays-rubric.yaml`) lists expected deliverables and
+criteria — no weights, no marks:
+
+```{python}
+from assessment_lens.assess import assess
+from assessment_lens.rubric import load_rubric
+
+rubric = load_rubric("cohorts/essays-rubric.yaml")
+result = assess(rubric, "cohorts/essays")
+```
+
+For each submission, `assess` reconciles the **deliverables** deterministically
+(which expected artefacts are present) and lays out an **observation per
+criterion**:
+
+```{python}
+for sub in result.submissions:
+    print(f"## {sub.submission_id}")
+    for d in sub.deliverables:
+        print(f"  deliverable {d.deliverable_id:<8} {d.status}")
+    for obs in sub.observations:
+        cov = obs.coverage.value if obs.coverage else "—"
+        print(f"  criterion   {obs.criterion_id:<12} coverage: {cov}")
+    print()
+```
+
+Coverage reads `absent` here because this rubric pins no `signals_of_interest`
+and we didn't pass `--llm` — there's no evidence yet to mark a criterion met. Pin
+signal paths (e.g. `document.word_count`) and each observation fills with **cited
+evidence** and threshold-derived coverage; add `--llm` and it gains a narrated
+note *bound to that evidence* — still never a score.
+
+## Cohort distinctiveness, for free
+
+Because `assess` sees the whole batch, it also attaches the cohort-relative
+[distinctiveness](cohort-distinctiveness.qmd) signal — neutral and
+direction-agnostic — when the analysers were installed with their `[embeddings]`
+extras:
+
+```{python}
+for sub in result.submissions:
+    d = sub.distinctiveness
+    if d and d.spaces:
+        print(f"{sub.submission_id}: {d.note}")
+    else:
+        print(f"{sub.submission_id}: (no distinctiveness — install the analysers' "
+              "[embeddings] extras to populate it; see the previous recipe)")
+```
+
+## The deliverables a marker actually opens
+
+`assessment-lens` renders two artefacts: a sortable cohort CSV and one Markdown
+sheet per student. Here's the head of the cohort sheet:
+
+```{python}
+from assessment_lens.report import cohort_sheet_csv
+
+print("\n".join(cohort_sheet_csv(result).splitlines()[:8]))
+```
+
+Everything above is reading-aid for the human who marks — the lens narrates and
+cites; it never scores.

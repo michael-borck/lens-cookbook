@@ -1,0 +1,54 @@
+---
+title: "Which submission stands apart?"
+---
+
+With a *batch* of submissions you can ask a question no single-file signal can
+answer: which one is **unlike the others**? This recipe compares the three cohort
+essays by meaning, using the family's embedding library directly — no model
+wrangling, the pinned `all-MiniLM-L6-v2` model is loaded for you.
+
+```{python}
+from pathlib import Path
+
+from document_analyser import extract_text
+from lens_embed import cosine_similarity, embed_long_text
+
+essays = {
+    p.parent.name: extract_text(p)
+    for p in sorted(Path("cohorts/essays").glob("*/essay.md"))
+}
+vectors = {name: embed_long_text(text) for name, text in essays.items()}
+names = list(vectors)
+```
+
+Pairwise similarity (1.0 = identical meaning):
+
+```{python}
+print(f"{'':<8}" + "".join(f"{n:>8}" for n in names))
+for a in names:
+    row = "".join(f"{cosine_similarity(vectors[a], vectors[b]):>8.2f}" for b in names)
+    print(f"{a:<8}{row}")
+```
+
+The submission that stands apart is the one whose *average* similarity to the
+rest is lowest:
+
+```{python}
+def mean_similarity(name):
+    others = [cosine_similarity(vectors[name], vectors[b]) for b in names if b != name]
+    return sum(others) / len(others)
+
+ranked = sorted(names, key=mean_similarity)
+for name in ranked:
+    print(f"{name:<8} mean similarity to cohort: {mean_similarity(name):.3f}")
+print(f"\nstands apart: {ranked[0]}")
+```
+
+> **Distinctive ≠ good or bad.** Standing apart can mean an out-of-the-box answer
+> *or* a thin, off-topic one — this signal doesn't decide which. It's a prompt to
+> *look*, never a verdict, and high similarity is never a finding of collusion.
+> The quality signals (and a human) settle the interpretation.
+
+This is exactly what `assessment-lens` does automatically for a whole cohort —
+across text *and* numeric-signal space, with cohort-relative flags — which the
+[next recipe](cohort-assessment.qmd) puts together with a rubric.

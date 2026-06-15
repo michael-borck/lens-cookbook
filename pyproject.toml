@@ -1,0 +1,26 @@
+[project]
+name = "lens-cookbook"
+version = "0.1.0"
+description = "Executable, end-to-end recipes for the lens analyser family."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Michael Borck", email = "michael.borck@curtin.edu.au" }]
+
+# Pinned to the exact PyPI releases the recipes were rendered against, so the
+# frozen output in _freeze/ matches what a reader installs. Bump + re-render to
+# update. document-analyser[embeddings] is pinned so the cohort recipes can show
+# real distinctiveness/similarity.
+dependencies = [
+    "jupyter>=1.0",
+    "document-analyser[embeddings]==0.9.0",
+    "code-analyser==1.4.0",
+    "auto-analyser==0.7.0",
+    "bundle-analyser==0.5.0",
+    "lens-embed[text]==0.1.1",
+    "assessment-lens[analysers,distinctiveness]==0.3.0",
+]
+
+# A docs project, not a package — uv just manages the render environment.
+[tool.uv]
+package = false

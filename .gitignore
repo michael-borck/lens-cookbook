@@ -1,0 +1,15 @@
+# Quarto build output (rendered locally; only published, not tracked)
+/_site/
+/.quarto/
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+
+.DS_Store
+
+# NOTE: _freeze/ is intentionally TRACKED — it holds each recipe's computed
+# results so the published outputs are reproducible and re-execute only on change.
+
+**/*.quarto_ipynb

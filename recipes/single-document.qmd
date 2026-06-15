@@ -1,0 +1,49 @@
+---
+title: "Read one document"
+---
+
+The smallest useful thing the family does: take one file and return structured,
+deterministic **signals** — never a grade. Every member is called the same way,
+so this is the pattern the whole book builds on.
+
+```{python}
+from document_analyser import analyse
+
+doc = analyse("cohorts/essays/ada/essay.md")
+```
+
+That's the whole call. `analyse()` returns the same result whether you use it or
+`DocumentAnalyser().analyse(...)`. A few of the signals it produced:
+
+```{python}
+print(f"words           {doc['word_count']}")
+print(f"sentences       {doc['sentence_count']}")
+print(f"paragraphs      {doc['paragraph_count']}")
+print(f"reading ease    {doc['readability']['flesch_reading_ease']:.1f}")
+print(f"grade level     {doc['readability']['flesch_kincaid_grade']:.1f}")
+print(f"gunning fog     {doc['readability']['gunning_fog']:.1f}")
+```
+
+> **What this is, and isn't.** A reading-ease score is a *fact about the prose* a
+> marker can weigh — not a judgement of quality, and nothing here claims to detect
+> how the text was produced.
+
+The result is plain data — one step from storage, a spreadsheet, or an API
+response:
+
+```{python}
+print("keys:", ", ".join(sorted(doc)))
+```
+
+document-analyser is also the family's canonical text extractor, so if all you
+want is the text (to feed another tool), skip the analysis:
+
+```{python}
+from document_analyser import extract_text
+
+text = extract_text("cohorts/essays/ada/essay.md")
+print(text[:180], "…")
+```
+
+Next: the [same pattern over *code*](code-submission.qmd), then
+[comparing a whole cohort](cohort-distinctiveness.qmd).

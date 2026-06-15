@@ -1,0 +1,46 @@
+---
+title: "Read a code submission"
+---
+
+Exactly the same call shape as the [document recipe](single-document.qmd) — just a
+different analyser. Here we run `code-analyser` over two submissions of the *same*
+task (summarise a set of grades) written to very different standards, and let the
+signals show the gap.
+
+```{python}
+from code_analyser import analyse
+
+clean = analyse("cohorts/code/submission-1/grades.py")
+messy = analyse("cohorts/code/submission-2/grades.py")
+```
+
+`analyse()` returns a pydantic model; `.model_dump()` gives plain data. The
+per-file metrics are where the contrast lives:
+
+```{python}
+def metrics(result):
+    return result.model_dump(mode="json")["files"][0]["metrics"]
+
+c, m = metrics(clean), metrics(messy)
+
+rows = [
+    ("cyclomatic complexity", "cyclomatic_complexity"),
+    ("max nesting depth", "max_nesting_depth"),
+    ("functions", "function_count"),
+    ("docstring coverage", "docstring_coverage"),
+    ("type-annotation coverage", "type_annotation_coverage"),
+    ("has __main__ guard", "has_main_guard"),
+    ("naming convention", "naming_convention"),
+]
+print(f"{'metric':<26}{'submission-1':>14}{'submission-2':>14}")
+for label, key in rows:
+    print(f"{label:<26}{str(c.get(key)):>14}{str(m.get(key)):>14}")
+```
+
+The signals line up with what a reader sees: submission-1 is typed, documented,
+and split into small functions; submission-2 crams everything into one untyped
+function. None of this is a *grade* — it's evidence a marker can act on (and a
+fast way to spot the submissions worth reading closely first).
+
+> Same `from <pkg> import analyse` everywhere: the [cohort recipes](cohort-distinctiveness.qmd)
+> reuse this to score a whole batch at once.

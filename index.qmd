@@ -1,0 +1,45 @@
+# Preface {.unnumbered}
+
+This is a cookbook for the [**lens analyser family**](https://michael-borck.github.io/lens-analysers/) —
+a set of small, independent tools that each take a file and return structured
+JSON **signals**, plus the lenses and benchmark built on top of them. The
+[umbrella site](https://michael-borck.github.io/lens-analysers/) explains *what*
+each member is; this book shows *how to use them together* on realistic tasks.
+
+Every recipe is **executable**: the code you see actually ran against the shared
+[mock cohorts](cohorts/README.md) in this repo, and the output below each block
+is its real result — not a transcript pasted by hand.
+
+## The one idea to keep in mind
+
+The family **describes how work was made; it never grades it.** Signals are
+evidence for a human to weigh — a readability number, a complexity score, how far
+a submission sits from its cohort. Nothing here detects authorship or assigns a
+mark. Where a recipe touches assessment, the rule is strict: *observations, not
+grades; a human marks.*
+
+## The shape of every recipe
+
+Since the [family-wide API is uniform](https://michael-borck.github.io/lens-analysers/CONVENTIONS.html#python-api),
+every analyser is called the same way:
+
+```python
+from name_analyser import analyse
+result = analyse("some/file")          # or NameAnalyser().analyse(...)
+```
+
+So once you've read one recipe, you can read them all.
+
+## Running these yourself
+
+Recipes pin the exact PyPI versions they were rendered against (see
+[Reproducibility](about/reproducibility.qmd)). To run one:
+
+```bash
+pip install document-analyser code-analyser lens-embed assessment-lens
+# then open the recipe and run its cells, or copy the snippet
+```
+
+Some signals come from models (transcription, embeddings, LLM narration) and can
+vary run to run — [Reproducibility](about/reproducibility.qmd) explains what's
+stable and what isn't, and why that's fine.

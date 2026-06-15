@@ -1,0 +1,49 @@
+project:
+  type: book
+  output-dir: _site
+  # Recipes execute against the cohorts/ folders using paths relative to the
+  # repo root, so pin the execution dir there.
+  execute-dir: project
+
+# Recipes run real Python. `freeze: auto` stores each recipe's computed results
+# in _freeze/ (committed) and only re-executes a recipe when that .qmd changes —
+# so the published outputs are real, reproducible, and don't churn on every
+# render. The maintainer renders locally (`make publish`); CI never has to
+# install the heavy analyser stack. See about/reproducibility.qmd.
+execute:
+  freeze: auto
+
+jupyter: python3
+
+book:
+  title: "The Analyser Family Cookbook"
+  subtitle: "End-to-end recipes for the lens analyser family"
+  date: today
+  search: true
+  repo-url: "https://github.com/michael-borck/lens-cookbook"
+  repo-actions: [source, issue]
+  sidebar:
+    style: docked
+  chapters:
+    - index.qmd
+    - part: "One artefact at a time"
+      chapters:
+        - recipes/single-document.qmd
+        - recipes/code-submission.qmd
+    - part: "Across a cohort"
+      chapters:
+        - recipes/cohort-distinctiveness.qmd
+        - recipes/cohort-assessment.qmd
+    - part: "Reference"
+      chapters:
+        - cohorts/README.md
+        - about/reproducibility.qmd
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: true
+    code-copy: true
+    code-overflow: wrap

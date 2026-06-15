@@ -1,0 +1,55 @@
+---
+title: "Reproducibility & nondeterminism"
+---
+
+This book is **executable**: the output under each code block is the real result
+of running that code against the [mock cohorts](../cohorts/README.md). Two honest
+caveats come with that — worth understanding whether you're reading the rendered
+book or running a recipe yourself.
+
+## What's stable, and what wobbles
+
+Most family signals are **deterministic** — the same input always gives the same
+output:
+
+- document readability & counts, code metrics (complexity, coverage, naming),
+  records/spreadsheet profiling, diagram structure, git history, provenance
+  metadata, revision events.
+
+Some steps are **model-backed and can vary run to run**:
+
+- **Transcription** (speech/video, Whisper) — wording can shift slightly.
+- **LLM narration** (the optional `--llm` layers) — phrasing varies; that's why
+  the lens *cites evidence* and never lets the prose become a score.
+- **Embeddings** (distinctiveness, similarity) — effectively stable for the pinned
+  CPU model, but float math isn't bit-identical across hardware/library versions,
+  so the *last digits* of a cosine can move. Rankings are stable; the 4th decimal
+  may not be.
+
+This is true **regardless of how the book is rendered** — it's a property of the
+tools, not of Quarto. So if you re-run a recipe and see slightly different
+numbers (especially a transcript or an LLM note), that's expected, not a bug.
+
+## How this book keeps its output honest
+
+- **Pinned versions.** Recipes are rendered against the exact PyPI versions in
+  `pyproject.toml`, so the shown output matches what you'd install. Re-pin and
+  re-render to update.
+- **`freeze`.** Quarto stores each recipe's computed result in `_freeze/` and only
+  re-executes a recipe when *that file* changes — so unrelated edits don't reshuffle
+  every number, and git diffs stay legible.
+- **Deterministic recipes lead.** The executable recipes lean on the deterministic
+  analysers. Where a recipe would depend on transcription or LLM phrasing, the
+  varying part is shown as an illustrative snippet, not a live cell.
+- **Local render, then publish.** The maintainer renders locally (`make publish`),
+  which runs every recipe end-to-end first — so a recipe that has rotted (an API
+  changed underneath it) fails the render *before* anything ships. CI never has to
+  install the heavy analyser stack.
+
+## Making your own runs reproducible
+
+- Pin model identifiers and tool versions (the family already pins the embedding
+  model, `all-MiniLM-L6-v2`).
+- For any LLM step, set a low temperature and record the model id.
+- Treat transcripts and narration as *indicative*; treat the deterministic signals
+  as the anchor — which is exactly how the lens is meant to be read.
