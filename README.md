@@ -9,7 +9,7 @@ cohorts in [`cohorts/`](cohorts/README.md); the output you see is the real resul
 The family **describes how work was made and never grades it** — signals are
 evidence for a human to weigh.
 
-> Rendered book: _to be published_ (`make publish`).
+> **Rendered book: <https://michael-borck.github.io/lens-cookbook/>** (republish with `make publish`).
 
 ## What's inside
 
